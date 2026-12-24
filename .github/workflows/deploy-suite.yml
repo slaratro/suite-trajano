@@ -1,0 +1,65 @@
+name: Build & Deploy Suite Trajano
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Suite Trajano
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilar todos los módulos de Suite Trajano
+        run: mvn -B clean package -DskipTests
+
+      - name: Recolectar JARs compilados
+        run: |
+          mkdir -p dist
+          cp trajano-laburos/target/TrajanoLaburos.jar dist/
+          cp trajano-enchants/target/TrajanoEnchants.jar dist/
+          cp trajano-kits/target/TrajanoKits.jar dist/
+          ls -lh dist/
+
+      - name: Subir artefactos a GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-trajano-jars
+          path: dist/*.jar
+
+      - name: Desplegar a Pruebas (rama dev)
+        if: github.ref == 'refs/heads/dev' && env.HAS_VPS_KEY == 'true'
+        env:
+          HAS_VPS_KEY: ${{ secrets.VPS_SSH_KEY != '' }}
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: 2222
+          username: slaratro
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "dist/*.jar"
+          target: "/opt/minecraft-server-pruebas-data/plugins"
+          strip_components: 1
+
+      - name: Desplegar a Producción (rama main -> carpeta nativa Paper plugins/update/)
+        if: github.ref == 'refs/heads/main' && env.HAS_VPS_KEY == 'true'
+        env:
+          HAS_VPS_KEY: ${{ secrets.VPS_SSH_KEY != '' }}
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: 2222
+          username: slaratro
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "dist/*.jar"
+          target: "/opt/minecraft-server-data/plugins/update"
+          strip_components: 1

@@ -1,0 +1,28 @@
+# Suite Trajano (Paper 1.21.8 / Java 21 / Java + Bedrock)
+
+Monorepo modular de plugins propios para el servidor **Trajano**:
+
+- **`trajano-core`**: Utilidades compartidas (MiniMessage/Adventure, `ItemBuilder`, `BedrockForms` para Floodgate/Cumulus, `PlacedBlockTracker` en Chunk PDC anti-exploit).
+- **`TrajanoLaburos` (`MisLaburos v2`)**:
+  - 10 oficios con niveles independientes (1–50), Nivel Global (1–100) y Prestigio (`/l prestigio`).
+  - Cambio rápido: `/l <oficio>`, `/l volver` (alterna al anterior), `/l auto` (`OFF` / `SUGERIR` botón 1-click / `AUTO` cambio automático).
+  - Racha/Combo en vivo con BossBar (`x1.10`, `x1.25`, `x1.50`), 3 Contratos Diarios (`/l misiones`) y Pesca Especial (Raro/Épico/Mítico).
+  - Persistencia SQLite asíncrona con migración automática de `MisLaburos/trabajos.yml`.
+  - Recarga en caliente sin reiniciar: `/l reload`.
+- **`TrajanoEnchants`**:
+  - Encantamientos personalizados 100% compatibles Java + Bedrock (PDC + Lore + Yunque + Mesa de Encantamientos + Tienda `/enchants`).
+  - Incluye: **Deshojador** I–III (Azada LeafCapitator), **Talador** I–III (Hacha TreeCapitator + replantado), **Fundición** I (Pico auto-smelt), **Imán** I (Telekinesis), **Cosechador** I–II (Azada 3x3/5x5 + replantado) y **Veta** I–II (Pico VeinMiner).
+  - Recarga en caliente sin reiniciar: `/tenchant reload`.
+- **`TrajanoKits` (`MiKit v2`)**:
+  - Kits declarativos en `kits.yml` + creador in-game `/kit crear <nombre> [cooldownSeg]`.
+  - Cooldowns persistentes en SQLite, permisos por kit, entrega segura (no borra armadura equipada), Preview con click derecho y soporte Bedrock.
+  - Recarga en caliente sin reiniciar: `/kit reload`.
+
+## Compilación
+```bash
+mvn clean package
+```
+Los JARs finales se generan en:
+- `trajano-laburos/target/TrajanoLaburos.jar`
+- `trajano-enchants/target/TrajanoEnchants.jar`
+- `trajano-kits/target/TrajanoKits.jar`

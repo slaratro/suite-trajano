@@ -1,0 +1,21 @@
+name: TrajanoKits
+version: 2.0.0
+main: com.slaratro.trajano.kits.TrajanoKitsPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Sistema moderno de kits con YAML, preview, cooldowns SQLite, creador in-game y soporte Bedrock
+softdepend: [floodgate]
+
+commands:
+  kit:
+    description: Abre el menú de kits modernos o reclama un kit directamente
+    usage: /kit [nombre|crear|eliminar|reload]
+    aliases: [kits, mikit, tkit]
+
+permissions:
+  trajano.kit.admin:
+    description: Permite crear/eliminar kits, ignorar cooldowns y recargar
+    default: op
+  trajano.kit.bypass:
+    description: Ignora el cooldown de los kits
+    default: op

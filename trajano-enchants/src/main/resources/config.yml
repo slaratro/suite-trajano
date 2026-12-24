@@ -1,0 +1,43 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoEnchants v2.0
+#  Recarga en caliente sin reiniciar con: /tenchant reload
+# ==========================================================
+
+general:
+  # Probabilidad de recibir un encantamiento custom bonus al encantar a nivel >= 25
+  enchant-table-bonus-chance: 0.22
+  # Costo en niveles de XP por nivel de encantamiento al aplicar en yunque
+  anvil-xp-cost-per-level: 4
+  # Bloques procesados por tick en Deshojador y Talador (evita lag)
+  blocks-per-tick: 12
+
+enchants:
+  deshojador:
+    enabled: true
+    price: 1500.0
+    max-blocks:
+      1: 24
+      2: 64
+      3: 160
+  talador:
+    enabled: true
+    price: 2200.0
+    max-blocks:
+      1: 20
+      2: 56
+      3: 128
+  fundicion:
+    enabled: true
+    price: 3000.0
+  iman:
+    enabled: true
+    price: 2500.0
+  cosechador:
+    enabled: true
+    price: 1800.0
+  veta:
+    enabled: true
+    price: 2800.0
+    max-blocks:
+      1: 12
+      2: 24

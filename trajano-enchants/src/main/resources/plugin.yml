@@ -1,0 +1,21 @@
+name: TrajanoEnchants
+version: 2.0.0
+main: com.slaratro.trajano.enchants.TrajanoEnchantsPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Encantamientos personalizados 100% compatibles Java + Bedrock (Deshojador, Talador, Fundición, Imán, Cosechador, Veta)
+softdepend: [Vault, floodgate]
+
+commands:
+  tenchant:
+    description: Abre el catálogo/tienda de encantamientos personalizados o administra libros
+    usage: /tenchant [tienda|dar|aplicar|reload]
+    aliases: [encantar, encantamientos, enchants, te]
+
+permissions:
+  trajano.enchants.use:
+    description: Permite abrir la tienda de encantamientos custom
+    default: true
+  trajano.enchants.admin:
+    description: Permite dar/aplicar encantamientos y recargar la configuración
+    default: op

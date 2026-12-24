@@ -1,0 +1,22 @@
+name: TrajanoLaburos
+version: 2.0.0
+main: com.slaratro.trajano.laburos.TrajanoLaburosPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Sistema moderno de trabajos, cambio rápido, niveles, rachas, contratos diarios y pesca rara
+depend: [Vault]
+softdepend: [PlaceholderAPI, floodgate]
+
+commands:
+  laburo:
+    description: Abre el menú de trabajos o cambia rápidamente de oficio
+    usage: /laburo [trabajo|volver|auto|misiones|perfil|top|prestigio|reload]
+    aliases: [laburos, lab, l, trabajo, trabajos, j]
+
+permissions:
+  trajano.laburos.use:
+    description: Permite usar /laburo
+    default: true
+  trajano.laburos.admin:
+    description: Permite recargar la configuración de TrajanoLaburos
+    default: op

@@ -1,0 +1,88 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoLaburos v2.0
+#  Recarga en caliente sin reiniciar con: /laburo reload
+# ==========================================================
+
+general:
+  # Cooldown en segundos para cambiar de trabajo con modo AUTO
+  auto-switch-cooldown-seconds: 5
+  # Cooldown en segundos entre sugerencias 1-click en chat
+  suggest-cooldown-seconds: 12
+  # Cooldown en segundos por victima en el trabajo ASESINO (evita farming)
+  assassin-victim-cooldown-seconds: 300
+  # Cooldown en milisegundos para pago de CONSTRUCTOR (evita spam/macro)
+  builder-cooldown-ms: 350
+  # Nivel global necesario para hacer /laburo prestigio
+  prestige-required-level: 50
+  # Bono porcentual por cada nivel del trabajo (ej: 0.03 = +3% por nivel)
+  job-level-bonus-per-level: 0.03
+  # Bono porcentual por cada prestigio (ej: 0.15 = +15% permanente)
+  prestige-bonus-per-level: 0.15
+
+combo:
+  enabled: true
+  # Segundos sin actividad antes de que se reinicie la racha
+  timeout-seconds: 15
+  # Acciones necesarias para cada nivel de multiplicador
+  tiers:
+    tier1-actions: 8
+    tier1-mult: 1.10
+    tier2-actions: 20
+    tier2-mult: 1.25
+    tier3-actions: 40
+    tier3-mult: 1.50
+
+# Pagos base balanceados (se multiplican por Nivel del Trabajo, Prestigio y Racha)
+payments:
+  minero:
+    stone: 1.5
+    deepslate: 2.2
+    netherrack: 0.8
+    coal-copper-quartz-ore: 6.0
+    iron-lapis-redstone-ore: 10.0
+    gold-ore: 16.0
+    diamond-emerald-ore: 45.0
+    ancient-debris: 120.0
+    obsidian: 20.0
+    glowstone: 8.0
+  lenador:
+    log: 6.5
+  excavador:
+    dirt-grass: 1.2
+    sand-gravel: 1.8
+    clay-soul: 3.5
+  constructor:
+    block-place: 1.5
+  pescador:
+    base-catch: 35.0
+  cazador:
+    passive-mob: 8.0
+    hostile-mob: 22.0
+    boss-mob: 450.0
+  encantador:
+    enchant: 45.0
+  crafteador:
+    craft: 4.0
+  herrero:
+    anvil: 35.0
+  asesino:
+    player-kill: 250.0
+
+# Sistema de pesca especial (reemplaza FishRewards)
+rare-fishing:
+  enabled: true
+  # Probabilidad base (aumenta +50% si tienes el trabajo PESCADOR)
+  rare-chance: 0.18
+  epic-chance: 0.06
+  mythic-chance: 0.015
+  bonuses:
+    rare: 75.0
+    epic: 220.0
+    mythic: 750.0
+
+# Contratos diarios (3 aleatorios por jugador por dia)
+daily-contracts:
+  enabled: true
+  reward-money-min: 250.0
+  reward-money-max: 650.0
+  reward-global-xp: 120.0

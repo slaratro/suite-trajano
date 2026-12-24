@@ -1,0 +1,119 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoKits v2.0
+#  Recarga en caliente con: /kit reload
+#  Crea kits in-game desde tu inventario: /kit crear <id> <cooldownSeg>
+# ==========================================================
+
+kits:
+  novato:
+    display-name: "<green><bold>Kit Novato</bold></green>"
+    description: "Equipamiento básico para comenzar tu aventura"
+    icon: IRON_PICKAXE
+    cooldown-seconds: 1800
+    require-permission: false
+    items:
+      - material: IRON_PICKAXE
+        amount: 1
+        enchants:
+          efficiency: 2
+          unbreaking: 2
+      - material: IRON_AXE
+        amount: 1
+        enchants:
+          efficiency: 2
+      - material: IRON_SWORD
+        amount: 1
+      - material: COOKED_BEEF
+        amount: 16
+      - material: TORCH
+        amount: 32
+
+  guerrero:
+    display-name: "<aqua><bold>Kit Guerrero</bold></aqua>"
+    description: "Armadura de diamante Prot III, espada y escudo"
+    icon: DIAMOND_SWORD
+    cooldown-seconds: 86400
+    require-permission: false
+    items:
+      - material: DIAMOND_HELMET
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: DIAMOND_CHESTPLATE
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: DIAMOND_LEGGINGS
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: DIAMOND_BOOTS
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: DIAMOND_SWORD
+        amount: 1
+        enchants: { sharpness: 2, unbreaking: 3 }
+      - material: SHIELD
+        amount: 1
+      - material: GOLDEN_CARROT
+        amount: 16
+      - material: GOLDEN_APPLE
+        amount: 2
+
+  arquero:
+    display-name: "<yellow><bold>Kit Arquero</bold></yellow>"
+    description: "Armadura de hierro Prot IV y arco con Infinidad"
+    icon: BOW
+    cooldown-seconds: 86400
+    require-permission: false
+    items:
+      - material: IRON_HELMET
+        amount: 1
+        enchants: { protection: 4, unbreaking: 3 }
+      - material: IRON_CHESTPLATE
+        amount: 1
+        enchants: { protection: 4, unbreaking: 3 }
+      - material: IRON_LEGGINGS
+        amount: 1
+        enchants: { protection: 4, unbreaking: 3 }
+      - material: IRON_BOOTS
+        amount: 1
+        enchants: { protection: 4, unbreaking: 3 }
+      - material: BOW
+        amount: 1
+        enchants: { power: 2, infinity: 1, unbreaking: 3 }
+      - material: ARROW
+        amount: 1
+      - material: GOLDEN_CARROT
+        amount: 16
+      - material: GOLDEN_APPLE
+        amount: 2
+
+  tanque:
+    display-name: "<red><bold>Kit Tanque</bold></red>"
+    description: "Armadura de Netherite Prot III, hacha Smite III y poción de fuerza"
+    icon: NETHERITE_AXE
+    cooldown-seconds: 172800
+    require-permission: false
+    items:
+      - material: NETHERITE_HELMET
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: NETHERITE_CHESTPLATE
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: NETHERITE_LEGGINGS
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: NETHERITE_BOOTS
+        amount: 1
+        enchants: { protection: 3, unbreaking: 3 }
+      - material: NETHERITE_AXE
+        amount: 1
+        enchants: { smite: 3, unbreaking: 3 }
+      - material: SHIELD
+        amount: 1
+      - material: POTION
+        amount: 1
+        potion-type: STRENGTH
+      - material: GOLDEN_CARROT
+        amount: 16
+      - material: GOLDEN_APPLE
+        amount: 2

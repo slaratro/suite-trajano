@@ -50,26 +50,25 @@ jobs:
             echo "Saltando deploy automático: configura VPS_HOST y VPS_SSH_KEY en Settings -> Secrets."
           fi
 
-      - name: Desplegar a Pruebas (rama dev)
-        if: github.ref == 'refs/heads/dev' && steps.vps_check.outputs.ready == 'true'
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          port: 2222
-          username: slaratro
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "dist/*.jar"
-          target: "/opt/minecraft-server-pruebas-data/plugins"
-          strip_components: 1
+      - name: Desplegar por SCP nativo (OpenSSH)
+        if: steps.vps_check.outputs.ready == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf "%s\n" "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
 
-      - name: Desplegar a Producción (rama main -> carpeta nativa Paper plugins/update/)
-        if: github.ref == 'refs/heads/main' && steps.vps_check.outputs.ready == 'true'
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          port: 2222
-          username: slaratro
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "dist/*.jar"
-          target: "/opt/minecraft-server-data/plugins/update"
-          strip_components: 1
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            TARGET_DIR="/opt/minecraft-server-data/plugins/update"
+          else
+            TARGET_DIR="/opt/minecraft-server-pruebas-data/plugins"
+          fi
+
+          scp -P 2222 \
+            -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=no \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            dist/*.jar "slaratro@${VPS_HOST}:${TARGET_DIR}/"

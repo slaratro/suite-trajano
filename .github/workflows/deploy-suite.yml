@@ -36,10 +36,21 @@ jobs:
           name: suite-trajano-jars
           path: dist/*.jar
 
-      - name: Desplegar a Pruebas (rama dev)
-        if: github.ref == 'refs/heads/dev' && env.HAS_VPS_KEY == 'true'
+      - name: Verificar secretos de despliegue VPS
+        id: vps_check
         env:
-          HAS_VPS_KEY: ${{ secrets.VPS_SSH_KEY != '' }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -n "$VPS_HOST" ] && [ -n "$VPS_SSH_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Saltando deploy automático: configura VPS_HOST y VPS_SSH_KEY en Settings -> Secrets."
+          fi
+
+      - name: Desplegar a Pruebas (rama dev)
+        if: github.ref == 'refs/heads/dev' && steps.vps_check.outputs.ready == 'true'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -51,9 +62,7 @@ jobs:
           strip_components: 1
 
       - name: Desplegar a Producción (rama main -> carpeta nativa Paper plugins/update/)
-        if: github.ref == 'refs/heads/main' && env.HAS_VPS_KEY == 'true'
-        env:
-          HAS_VPS_KEY: ${{ secrets.VPS_SSH_KEY != '' }}
+        if: github.ref == 'refs/heads/main' && steps.vps_check.outputs.ready == 'true'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}

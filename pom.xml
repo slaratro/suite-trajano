@@ -18,6 +18,9 @@
         <module>trajano-enchants</module>
         <module>trajano-kits</module>
         <module>trajano-eventos</module>
+        <module>trajano-subastas</module>
+        <module>trajano-tienda</module>
+        <module>trajano-mobs</module>
     </modules>
 
     <properties>

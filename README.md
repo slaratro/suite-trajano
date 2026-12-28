@@ -21,13 +21,22 @@ Monorepo modular de plugins propios para el servidor **Trajano**:
   - Racha de conexión diaria (7 días, menú centrado `/diario`, Libro Encantado Custom al Día 7).
   - Eventos automáticos globales cada 90 min (o manual `/evento iniciar`): **Fiebre del Oro**, **Torneo de Pesca**, **Suministros Aéreos (Supply Drop)** y **Lluvia de XP x2**.
   - Recarga en caliente sin reiniciar: `/evento reload`.
+- **`TrajanoSubastas`** *(reemplaza `PlayerAuctions`)*:
+  - Casa de Subastas moderna (`/ah`, `/ah vender <precio>`, `/ah buscar`, `/ah expirados`, `/ah mias`), confirmación de compra, SQLite con serialización completa NBT/PDC, pagos offline y soporte Bedrock.
+- **`TrajanoTienda`** *(reemplaza `EconomyShopGUI`)*:
+  - Tienda con 7 categorías centradas (`/tienda`), precios dinámicos por oferta/demanda, `/vender mano` y `/vender todo`, YAML recargable en caliente (`/tienda reload`) y soporte Bedrock.
+- **`TrajanoMobs`** *(reemplaza `LevelledMobs`)*:
+  - Mobs hostiles con niveles por distancia al spawn (Nv. 1–50), Mini-Jefes con botín épico y chance de Libro Encantado Custom, desactivado automáticamente en mundos SkyBlock.
 
 ## Compilación
 ```bash
 mvn clean package
 ```
-Los JARs finales se generan en:
+Los 7 JARs finales se generan en:
 - `trajano-laburos/target/TrajanoLaburos.jar`
 - `trajano-enchants/target/TrajanoEnchants.jar`
 - `trajano-kits/target/TrajanoKits.jar`
 - `trajano-eventos/target/TrajanoEventos.jar`
+- `trajano-subastas/target/TrajanoSubastas.jar`
+- `trajano-tienda/target/TrajanoTienda.jar`
+- `trajano-mobs/target/TrajanoMobs.jar`

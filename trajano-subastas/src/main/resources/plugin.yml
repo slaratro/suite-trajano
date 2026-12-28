@@ -1,0 +1,22 @@
+name: TrajanoSubastas
+version: 2.0.0
+main: com.slaratro.trajano.subastas.TrajanoSubastasPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Casa de Subastas moderna con SQLite, soporte completo de encantamientos custom, confirmación y Bedrock
+depend: [Vault]
+softdepend: [floodgate]
+
+commands:
+  ah:
+    description: Abre la Casa de Subastas o publica un ítem a la venta
+    usage: /ah [vender <precio>|buscar <texto>|expirados|mias|reload]
+    aliases: [subasta, subastas, auction, auctions]
+
+permissions:
+  trajano.subastas.use:
+    description: Permite comprar y vender en la Casa de Subastas
+    default: true
+  trajano.subastas.admin:
+    description: Permite cancelar subastas de otros y recargar configuración
+    default: op

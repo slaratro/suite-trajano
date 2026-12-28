@@ -1,0 +1,18 @@
+name: TrajanoMobs
+version: 2.0.0
+main: com.slaratro.trajano.mobs.TrajanoMobsPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Mobs con niveles por distancia al spawn, Mini-Jefes con botín épico y recompensas escaladas
+softdepend: [Vault, TrajanoEnchants]
+
+commands:
+  tmobs:
+    description: Administra TrajanoMobs o invoca un Mini-Jefe de prueba
+    usage: /tmobs [reload|boss]
+    aliases: [mobs]
+
+permissions:
+  trajano.mobs.admin:
+    description: Permite recargar TrajanoMobs e invocar Mini-Jefes
+    default: op

@@ -1,0 +1,32 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoMobs v2.0
+#  Reemplaza LevelledMobs. Recarga en caliente: /tmobs reload
+# ==========================================================
+
+# Mundos donde se desactivan los niveles (ej: SkyBlock para no afectar granjas)
+disabled-worlds:
+  - bskyblock_world
+  - bskyblock_world_nether
+  - bskyblock_world_the_end
+
+scaling:
+  max-level: 50
+  # Bloques de distancia desde el spawn por cada nivel adicional
+  blocks-per-level: 120
+  # +4% vida por nivel y +2.5% daño por nivel
+  health-bonus-per-level: 0.04
+  damage-bonus-per-level: 0.025
+  # +5% XP y dinero extra por nivel del mob
+  xp-bonus-per-level: 0.05
+  money-per-level: 1.2
+
+mini-boss:
+  enabled: true
+  # Probabilidad de que un mob hostil aparezca como Mini-Jefe (0.03 = 3%)
+  spawn-chance: 0.03
+  # Multiplicadores sobre un mob normal de su nivel
+  health-multiplier: 2.6
+  damage-multiplier: 1.45
+  # Dinero base extra + chance de Libro Encantado Custom al morir
+  money-reward: 350.0
+  enchant-book-chance: 0.25

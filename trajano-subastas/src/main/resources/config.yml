@@ -1,0 +1,17 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoSubastas v2.0
+#  Reemplaza PlayerAuctions. Recarga en caliente: /ah reload
+# ==========================================================
+
+general:
+  # Máximo de subastas activas por jugador
+  max-listings-per-player: 6
+  # Duración en horas antes de pasar a /ah expirados
+  duration-hours: 48
+  # Precio mínimo y máximo permitido
+  min-price: 10.0
+  max-price: 10000000.0
+  # Comisión sobre la venta (0.05 = 5% de impuesto al vender)
+  sale-tax-rate: 0.05
+  # Anunciar nuevas subastas caras en el chat global
+  broadcast-threshold: 2500.0

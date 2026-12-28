@@ -1,0 +1,26 @@
+name: TrajanoTienda
+version: 2.0.0
+main: com.slaratro.trajano.tienda.TrajanoTiendaPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Tienda moderna con precios dinámicos, categorías centradas, /vender mano/todo y soporte Bedrock
+depend: [Vault]
+softdepend: [floodgate]
+
+commands:
+  tienda:
+    description: Abre la Tienda del servidor Trajano
+    usage: /tienda [categoria|reload]
+    aliases: [shop, mercado, store]
+  vender:
+    description: Vende el ítem en mano o todo tu inventario vendible
+    usage: /vender [mano|todo]
+    aliases: [sell, sellhand, sellall]
+
+permissions:
+  trajano.tienda.use:
+    description: Permite comprar y vender en la tienda
+    default: true
+  trajano.tienda.admin:
+    description: Permite recargar shop.yml en caliente
+    default: op

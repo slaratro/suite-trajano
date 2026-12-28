@@ -28,6 +28,7 @@ jobs:
           cp trajano-laburos/target/TrajanoLaburos.jar dist/
           cp trajano-enchants/target/TrajanoEnchants.jar dist/
           cp trajano-kits/target/TrajanoKits.jar dist/
+          cp trajano-eventos/target/TrajanoEventos.jar dist/
           ls -lh dist/
 
       - name: Subir artefactos a GitHub Actions

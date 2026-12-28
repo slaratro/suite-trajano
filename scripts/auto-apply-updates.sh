@@ -2,12 +2,13 @@
 # ==============================================================================
 # Suite Trajano - Aplicador automático de actualizaciones sin molestar jugadores
 # Revisa /opt/minecraft-server-data/plugins/update/*.jar cada 5 min (via cron).
-# Si existen JARs pendientes Y hay 0 jugadores online, reinicia limpiamente el
-# contenedor para que Paper aplique los nuevos plugins sin interrumpir a nadie.
+# Si existen JARs pendientes Y hay 0 jugadores online, mueve los JARs (tanto
+# actualizaciones como módulos nuevos de la Suite) a plugins/ y reinicia limpio.
 # ==============================================================================
 set -euo pipefail
 
-UPDATE_DIR="/opt/minecraft-server-data/plugins/update"
+PLUGINS_DIR="/opt/minecraft-server-data/plugins"
+UPDATE_DIR="$PLUGINS_DIR/update"
 LOG_FILE="/var/log/trajano-auto-update.log"
 
 shopt -s nullglob
@@ -22,7 +23,6 @@ if [ -z "$CONTAINER_ID" ]; then
   exit 0
 fi
 
-# Comprobamos jugadores online vía mc-monitor (incluido en itzg/minecraft-server)
 ONLINE=$(docker exec "$CONTAINER_ID" mc-monitor status --host localhost --port 25555 2>/dev/null \
   | sed -n 's/.*online=\([0-9]*\).*/\1/p' || echo "0")
 
@@ -31,6 +31,13 @@ if [ "${ONLINE:-0}" -gt 0 ]; then
   exit 0
 fi
 
-echo "$(date -Iseconds) 0 jugadores online. Aplicando ${#JARS[@]} actualización(es): ${JARS[*]}" >> "$LOG_FILE"
+echo "$(date -Iseconds) 0 jugadores online. Instalando ${#JARS[@]} JAR(s): ${JARS[*]}" >> "$LOG_FILE"
+for jar in "${JARS[@]}"; do
+  base=$(basename "$jar")
+  # Si es un plugin nuevo (aún no existe en plugins/), lo movemos directo;
+  # si ya existe, también lo reemplazamos de forma atómica justo antes de reiniciar.
+  mv -f "$jar" "$PLUGINS_DIR/$base"
+done
+
 docker restart "$CONTAINER_ID" >> "$LOG_FILE" 2>&1
 echo "$(date -Iseconds) Reinicio completado." >> "$LOG_FILE"

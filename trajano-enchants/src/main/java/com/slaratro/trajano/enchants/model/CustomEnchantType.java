@@ -13,7 +13,7 @@ public enum CustomEnchantType {
         Material.OAK_LEAVES,
         "<green>",
         "Azadas",
-        "Arranca en cascada todas las hojas naturales del árbol de una sola vez."
+        "Arranca hojas naturales en cascada y escala chance de Manzanas Doradas por nivel."
     ),
     TALADOR(
         "talador",
@@ -22,25 +22,25 @@ public enum CustomEnchantType {
         Material.IRON_AXE,
         "<gold>",
         "Hachas",
-        "Tala el árbol completo de golpe (Nivel III replanta el brote automáticamente)."
+        "Tala el árbol completo (Nv.III replanta) y escala chance de carbón/pepitas de oro."
     ),
     FUNDICION(
         "fundicion",
         "Fundición",
-        1,
+        2,
         Material.BLAST_FURNACE,
         "<#fb923c>",
         "Picos",
-        "Auto-cocina minerales, piedra y arena al picarlos (compatible con Fortuna)."
+        "Auto-cocina minerales y arena (Nv.II suma 15% chance de duplicar lingotes)."
     ),
     IMAN(
         "iman",
         "Imán",
-        1,
+        2,
         Material.ENDER_EYE,
         "<aqua>",
         "Herramientas y Armas",
-        "Teletransporta los drops de bloques y enemigos directo a tu inventario."
+        "Envía drops directo a tu inventario (Nv.II añade +25% de XP directa)."
     ),
     COSECHADOR(
         "cosechador",
@@ -49,7 +49,7 @@ public enum CustomEnchantType {
         Material.WHEAT,
         "<yellow>",
         "Azadas",
-        "Cosecha cultivos maduros en área 3x3 (Nv.I) o 5x5 (Nv.II) y replanta solo."
+        "Cosecha cultivos 3x3 / 5x5, replanta y escala chance de Zanahorias Doradas."
     ),
     VETA(
         "veta",
@@ -58,7 +58,7 @@ public enum CustomEnchantType {
         Material.DIAMOND_ORE,
         "<light_purple>",
         "Picos",
-        "Mina venas enteras de minerales conectados al picar un solo bloque."
+        "Mina venas enteras de minerales y escala chance de mineral extra por nivel."
     );
 
     private final String id;

@@ -82,6 +82,7 @@ public final class EnchantShopMenu implements Listener {
                     "<gray>Herramienta:</gray> <white>" + t.getTargetLabel() + "</white>",
                     "<gray>Precio Libro Nv.I:</gray> <green>$" + TextUtil.formatMoney(price) + "</green>",
                     "<dark_gray>Combina 2 libros iguales en Yunque para subir nivel</dark_gray>",
+                    "<dark_gray>Tip: Mantén Shift al usar para pausar el efecto</dark_gray>",
                     "",
                     "<yellow>▶ Click para comprar libro</yellow>"
                 )

@@ -1,6 +1,7 @@
 # ==========================================================
-#  SUITE TRAJANO - TrajanoEnchants v2.0
+#  SUITE TRAJANO - TrajanoEnchants v2.1
 #  Recarga en caliente sin reiniciar con: /tenchant reload
+#  Mantener SHIFT al usar cualquier herramienta pausa el encantamiento
 # ==========================================================
 
 general:
@@ -19,6 +20,17 @@ enchants:
       1: 24
       2: 64
       3: 160
+    # Probabilidad por hoja natural rota de dropear una Manzana Dorada
+    golden-apple-chance:
+      1: 0.004
+      2: 0.010
+      3: 0.022
+    # Probabilidad de dropear una Manzana Roja extra
+    apple-chance:
+      1: 0.03
+      2: 0.06
+      3: 0.10
+
   talador:
     enabled: true
     price: 2200.0
@@ -26,18 +38,39 @@ enchants:
       1: 20
       2: 56
       3: 128
+    # Probabilidad por tronco talado de soltar carbón vegetal / pepita de oro extra
+    bonus-drop-chance:
+      1: 0.04
+      2: 0.09
+      3: 0.16
+
   fundicion:
     enabled: true
     price: 3000.0
+    # En Nivel II, probabilidad de duplicar el lingote fundido
+    double-ingot-chance-lvl2: 0.15
+
   iman:
     enabled: true
     price: 2500.0
+    # En Nivel II, multiplicador extra de XP (0.25 = +25% XP directo)
+    xp-bonus-lvl2: 0.25
+
   cosechador:
     enabled: true
     price: 1800.0
+    # Probabilidad por cultivo maduro de soltar una Zanahoria Dorada o Polvo de Hueso extra
+    bonus-drop-chance:
+      1: 0.02
+      2: 0.05
+
   veta:
     enabled: true
     price: 2800.0
     max-blocks:
       1: 12
       2: 24
+    # Probabilidad por mineral en veta de duplicar un drop extra
+    bonus-ore-chance:
+      1: 0.08
+      2: 0.18

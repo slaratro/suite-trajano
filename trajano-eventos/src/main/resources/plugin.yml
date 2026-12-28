@@ -1,0 +1,25 @@
+name: TrajanoEventos
+version: 2.0.0
+main: com.slaratro.trajano.eventos.TrajanoEventosPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Racha de conexión diaria (7 días) y eventos automáticos (Fiebre del Oro, Torneo de Pesca, Supply Drop, Lluvia de XP)
+softdepend: [Vault, PlaceholderAPI, floodgate, TrajanoEnchants]
+
+commands:
+  diario:
+    description: Abre el menú de racha de recompensas diarias (7 días)
+    usage: /diario
+    aliases: [daily, racha, recompensa, recompensas]
+  evento:
+    description: Consulta el evento activo o administra eventos del servidor
+    usage: /evento [iniciar|detener|reload]
+    aliases: [eventos, ev]
+
+permissions:
+  trajano.eventos.use:
+    description: Permite usar /diario y ver /evento
+    default: true
+  trajano.eventos.admin:
+    description: Permite iniciar, detener y recargar eventos
+    default: op

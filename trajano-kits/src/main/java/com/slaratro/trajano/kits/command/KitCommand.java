@@ -55,7 +55,7 @@ public final class KitCommand implements CommandExecutor, TabCompleter {
                 TextUtil.send(player, "<yellow>Uso: /kit crear <nombre> [cooldownSegundos]</yellow>");
                 return true;
             }
-            long cd = args.length >= 3 ? parseLong(args[2], 3600L) : 3600L;
+            long cd = args.length >= 3 ? parseLong(args[2], 604800L) : 604800L;
             if (plugin.getKitManager().createFromInventory(player, args[1], cd)) {
                 TextUtil.playLevelUp(player);
                 TextUtil.send(player, "<green>¡Kit <white>" + args[1] + "</white> creado desde tu inventario y guardado en kits.yml!</green>");

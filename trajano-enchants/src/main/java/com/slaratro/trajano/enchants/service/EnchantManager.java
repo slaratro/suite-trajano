@@ -91,6 +91,7 @@ public final class EnchantManager {
             lore.add(TextUtil.parse("<gray>" + type.getDescription() + "</gray>"));
             lore.add(TextUtil.parse("<gray>Aplica en:</gray> <white>" + type.getTargetLabel() + "</white>"));
             lore.add(TextUtil.parse("<dark_gray>Combínalo con tu herramienta en un Yunque.</dark_gray>"));
+            lore.add(TextUtil.parse("<dark_gray>Tip: Mantén Shift al usar para pausar el efecto.</dark_gray>"));
             meta.lore(lore);
             book.setItemMeta(meta);
         }

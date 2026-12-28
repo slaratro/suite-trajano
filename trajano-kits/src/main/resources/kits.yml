@@ -1,7 +1,8 @@
 # ==========================================================
-#  SUITE TRAJANO - TrajanoKits v2.0
+#  SUITE TRAJANO - TrajanoKits v2.1
 #  Recarga en caliente con: /kit reload
-#  Crea kits in-game desde tu inventario: /kit crear <id> <cooldownSeg>
+#  Crea kits in-game desde tu inventario: /kit crear <id> [cooldownSeg]
+#  Cooldown por defecto: 604800 segundos (1 semana / 7 días)
 # ==========================================================
 
 kits:
@@ -9,7 +10,7 @@ kits:
     display-name: "<green><bold>Kit Novato</bold></green>"
     description: "Equipamiento básico para comenzar tu aventura"
     icon: IRON_PICKAXE
-    cooldown-seconds: 1800
+    cooldown-seconds: 604800
     require-permission: false
     items:
       - material: IRON_PICKAXE
@@ -32,7 +33,7 @@ kits:
     display-name: "<aqua><bold>Kit Guerrero</bold></aqua>"
     description: "Armadura de diamante Prot III, espada y escudo"
     icon: DIAMOND_SWORD
-    cooldown-seconds: 86400
+    cooldown-seconds: 604800
     require-permission: false
     items:
       - material: DIAMOND_HELMET
@@ -61,7 +62,7 @@ kits:
     display-name: "<yellow><bold>Kit Arquero</bold></yellow>"
     description: "Armadura de hierro Prot IV y arco con Infinidad"
     icon: BOW
-    cooldown-seconds: 86400
+    cooldown-seconds: 604800
     require-permission: false
     items:
       - material: IRON_HELMET
@@ -90,7 +91,7 @@ kits:
     display-name: "<red><bold>Kit Tanque</bold></red>"
     description: "Armadura de Netherite Prot III, hacha Smite III y poción de fuerza"
     icon: NETHERITE_AXE
-    cooldown-seconds: 172800
+    cooldown-seconds: 604800
     require-permission: false
     items:
       - material: NETHERITE_HELMET

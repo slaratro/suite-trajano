@@ -1,0 +1,81 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoEventos v2.0
+#  Recarga en caliente sin reiniciar con: /evento reload
+# ==========================================================
+
+scheduler:
+  enabled: true
+  # Minutos entre eventos automáticos
+  interval-minutes: 90
+  # Mínimo de jugadores conectados para lanzar un evento automático
+  min-players: 1
+
+events:
+  fiebre-oro:
+    duration-seconds: 600
+    bonus-stone-money: 2.0
+    bonus-ore-money: 25.0
+    gold-nugget-chance: 0.12
+
+  torneo-pesca:
+    duration-seconds: 480
+    prize-first: 1500.0
+    prize-second: 800.0
+    prize-third: 400.0
+
+  supply-drop:
+    world: world
+    min-radius: 80
+    max-radius: 450
+    duration-seconds: 600
+    money-reward: 1200.0
+
+  lluvia-xp:
+    duration-seconds: 600
+    xp-multiplier: 2.0
+
+# Recompensas de racha de conexión diaria (Día 1 al Día 7)
+daily-streak:
+  days:
+    1:
+      money: 150.0
+      xp-levels: 2
+      item: COOKED_BEEF
+      amount: 16
+      enchant-book: false
+    2:
+      money: 250.0
+      xp-levels: 3
+      item: IRON_INGOT
+      amount: 12
+      enchant-book: false
+    3:
+      money: 400.0
+      xp-levels: 4
+      item: GOLDEN_CARROT
+      amount: 16
+      enchant-book: false
+    4:
+      money: 600.0
+      xp-levels: 5
+      item: DIAMOND
+      amount: 3
+      enchant-book: false
+    5:
+      money: 850.0
+      xp-levels: 6
+      item: GOLDEN_APPLE
+      amount: 3
+      enchant-book: false
+    6:
+      money: 1200.0
+      xp-levels: 8
+      item: EMERALD
+      amount: 12
+      enchant-book: false
+    7:
+      money: 2500.0
+      xp-levels: 12
+      item: NETHERITE_SCRAP
+      amount: 2
+      enchant-book: true

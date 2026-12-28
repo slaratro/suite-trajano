@@ -1,6 +1,7 @@
 package com.slaratro.trajano.enchants.listener;
 
 import com.slaratro.trajano.core.PlacedBlockTracker;
+import com.slaratro.trajano.core.TextUtil;
 import com.slaratro.trajano.enchants.TrajanoEnchantsPlugin;
 import com.slaratro.trajano.enchants.model.CustomEnchantType;
 import com.slaratro.trajano.enchants.service.EnchantManager;
@@ -43,7 +44,8 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Ejecuta los efectos de Deshojador, Talador, Fundición, Imán, Cosechador y Veta.
+ * Ejecuta los efectos y bonus escalables por nivel de Deshojador, Talador, Fundición,
+ * Imán, Cosechador y Veta. Mantener SHIFT pausa TODOS los encantamientos personalizados.
  */
 public final class EnchantEffectsListener implements Listener {
 
@@ -70,18 +72,35 @@ public final class EnchantEffectsListener implements Listener {
 
         Block block = event.getBlock();
         boolean wasPlacedByPlayer = placedTracker.consumeIfPlaced(block);
+
+        // Mantener SHIFT desactiva temporalmente todos los encantamientos personalizados
+        if (player.isSneaking()) return;
+
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (tool.getType() == Material.AIR || !tool.hasItemMeta()) return;
 
         EnchantManager em = plugin.getEnchantManager();
 
-        // 1. DESHOJADOR (Azadas -> Hojas naturales en cascada)
+        // Bonus XP de Imán II al romper bloques con XP
+        int imanLvl = em.getLevel(tool, CustomEnchantType.IMAN);
+        if (imanLvl >= 2 && em.isEnabled(CustomEnchantType.IMAN) && event.getExpToDrop() > 0) {
+            double bonus = plugin.getConfig().getDouble("enchants.iman.xp-bonus-lvl2", 0.25);
+            int totalXp = (int) Math.max(1, Math.round(event.getExpToDrop() * (1.0 + bonus)));
+            event.setExpToDrop(0);
+            player.giveExp(totalXp);
+        }
+
+        // 1. DESHOJADOR (Azadas -> Hojas naturales + bonus escalable de Manzanas Doradas)
         int deshojadorLvl = em.getLevel(tool, CustomEnchantType.DESHOJADOR);
         if (deshojadorLvl > 0 && em.isEnabled(CustomEnchantType.DESHOJADOR)
-            && !player.isSneaking()
             && !activeChains.contains(player.getUniqueId())
             && Tag.ITEMS_HOES.isTagged(tool.getType())
             && Tag.LEAVES.isTagged(block.getType())) {
+
+            // Bonus en la propia hoja inicial si es natural
+            if (!(block.getBlockData() instanceof Leaves ld && ld.isPersistent())) {
+                rollLeafBonus(player, block.getLocation().add(0.5, 0.5, 0.5), deshojadorLvl, imanLvl > 0);
+            }
 
             int limit = plugin.getConfig().getInt("enchants.deshojador.max-blocks." + deshojadorLvl, 24 * deshojadorLvl);
             List<Block> leaves = findConnected(block, limit, b ->
@@ -89,19 +108,20 @@ public final class EnchantEffectsListener implements Listener {
                     && !(b.getBlockData() instanceof Leaves leafData && leafData.isPersistent())
             );
             if (!leaves.isEmpty()) {
-                runStaggeredBreak(player, leaves, tool, Sound.BLOCK_AZALEA_LEAVES_BREAK, false, null);
+                runStaggeredBreak(player, leaves, tool, Sound.BLOCK_AZALEA_LEAVES_BREAK, false, CustomEnchantType.DESHOJADOR, deshojadorLvl, null);
             }
             return;
         }
 
-        // 2. TALADOR (Hachas -> Troncos naturales de árboles; reemplaza Timber)
+        // 2. TALADOR (Hachas -> Troncos naturales + replantado en Lv.III + bonus carbón/pepitas oro)
         int taladorLvl = em.getLevel(tool, CustomEnchantType.TALADOR);
         if (taladorLvl > 0 && em.isEnabled(CustomEnchantType.TALADOR)
             && !wasPlacedByPlayer
-            && !player.isSneaking()
             && !activeChains.contains(player.getUniqueId())
             && Tag.ITEMS_AXES.isTagged(tool.getType())
             && Tag.LOGS.isTagged(block.getType())) {
+
+            rollWoodBonus(player, block.getLocation().add(0.5, 0.5, 0.5), taladorLvl, imanLvl > 0);
 
             Material logType = block.getType();
             int limit = plugin.getConfig().getInt("enchants.talador.max-blocks." + taladorLvl, 20 * taladorLvl);
@@ -110,7 +130,7 @@ public final class EnchantEffectsListener implements Listener {
             );
             Material saplingToReplant = taladorLvl >= 3 ? saplingForLog(logType) : null;
             if (!logs.isEmpty()) {
-                runStaggeredBreak(player, logs, tool, Sound.BLOCK_WOOD_BREAK, false, saplingToReplant != null ? () -> {
+                runStaggeredBreak(player, logs, tool, Sound.BLOCK_WOOD_BREAK, false, CustomEnchantType.TALADOR, taladorLvl, saplingToReplant != null ? () -> {
                     Block below = block.getRelative(BlockFace.DOWN);
                     if (block.getType() == Material.AIR && isSoilForSapling(below.getType())) {
                         block.setType(saplingToReplant);
@@ -120,25 +140,25 @@ public final class EnchantEffectsListener implements Listener {
             return;
         }
 
-        // 3. COSECHADOR (Azadas -> Cultivos maduros 3x3 o 5x5 + replantado automático)
+        // 3. COSECHADOR (Azadas -> Cultivos maduros 3x3 / 5x5 + replantado + bonus Zanahoria Dorada)
         int cosechadorLvl = em.getLevel(tool, CustomEnchantType.COSECHADOR);
         if (cosechadorLvl > 0 && em.isEnabled(CustomEnchantType.COSECHADOR)
-            && !player.isSneaking()
             && Tag.ITEMS_HOES.isTagged(tool.getType())
             && isMatureCrop(block)) {
 
+            boolean hasMagnet = imanLvl > 0 && em.isEnabled(CustomEnchantType.IMAN);
+            rollCropBonus(player, block.getLocation().add(0.5, 0.5, 0.5), cosechadorLvl, hasMagnet);
+
             int radius = cosechadorLvl >= 2 ? 2 : 1;
-            boolean hasMagnet = em.getLevel(tool, CustomEnchantType.IMAN) > 0;
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (dx == 0 && dz == 0) continue;
                     Block target = block.getRelative(dx, 0, dz);
                     if (isMatureCrop(target) && consumeDurabilitySafely(tool)) {
-                        harvestAndReplant(player, target, tool, hasMagnet);
+                        harvestAndReplant(player, target, tool, hasMagnet, cosechadorLvl);
                     }
                 }
             }
-            // También replantamos el bloque central un tick después
             Material centerCrop = block.getType();
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 if (block.getType() == Material.AIR && block.getRelative(BlockFace.DOWN).getType() == Material.FARMLAND) {
@@ -152,11 +172,10 @@ public final class EnchantEffectsListener implements Listener {
             return;
         }
 
-        // 4. VETA (Picos -> VeinMiner en minerales conectados)
+        // 4. VETA (Picos -> VeinMiner + bonus mineral extra escalable)
         int vetaLvl = em.getLevel(tool, CustomEnchantType.VETA);
         if (vetaLvl > 0 && em.isEnabled(CustomEnchantType.VETA)
             && !wasPlacedByPlayer
-            && !player.isSneaking()
             && !activeChains.contains(player.getUniqueId())
             && Tag.ITEMS_PICKAXES.isTagged(tool.getType())
             && isOre(block.getType())) {
@@ -168,34 +187,33 @@ public final class EnchantEffectsListener implements Listener {
             );
             if (!ores.isEmpty()) {
                 boolean hasSmelt = em.getLevel(tool, CustomEnchantType.FUNDICION) > 0 && em.isEnabled(CustomEnchantType.FUNDICION);
-                runStaggeredBreak(player, ores, tool, Sound.BLOCK_STONE_BREAK, hasSmelt, null);
+                runStaggeredBreak(player, ores, tool, Sound.BLOCK_STONE_BREAK, hasSmelt, CustomEnchantType.VETA, vetaLvl, null);
             }
         }
     }
 
     /**
-     * FUNDICIÓN + IMÁN aplicados a los drops del bloque roto por el jugador.
+     * FUNDICIÓN (I-II) + IMÁN aplicados a los drops del bloque roto por el jugador.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockDropItem(BlockDropItemEvent event) {
         Player player = event.getPlayer();
-        if (player.getGameMode() == GameMode.CREATIVE) return;
+        if (player.getGameMode() == GameMode.CREATIVE || player.isSneaking()) return;
 
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (tool.getType() == Material.AIR || !tool.hasItemMeta()) return;
 
         EnchantManager em = plugin.getEnchantManager();
-        boolean hasSmelt = em.getLevel(tool, CustomEnchantType.FUNDICION) > 0
-            && em.isEnabled(CustomEnchantType.FUNDICION)
-            && tool.getEnchantmentLevel(Enchantment.SILK_TOUCH) == 0;
-        boolean hasMagnet = em.getLevel(tool, CustomEnchantType.IMAN) > 0
-            && em.isEnabled(CustomEnchantType.IMAN);
+        int smeltLvl = em.isEnabled(CustomEnchantType.FUNDICION) ? em.getLevel(tool, CustomEnchantType.FUNDICION) : 0;
+        boolean hasSmelt = smeltLvl > 0 && tool.getEnchantmentLevel(Enchantment.SILK_TOUCH) == 0;
+        boolean hasMagnet = em.isEnabled(CustomEnchantType.IMAN) && em.getLevel(tool, CustomEnchantType.IMAN) > 0;
 
         if (!hasSmelt && !hasMagnet) return;
 
         Location loc = event.getBlock().getLocation().add(0.5, 0.5, 0.5);
         Iterator<Item> it = event.getItems().iterator();
         boolean smeltedAny = false;
+        double doubleChance = plugin.getConfig().getDouble("enchants.fundicion.double-ingot-chance-lvl2", 0.15);
 
         while (it.hasNext()) {
             Item droppedEntity = it.next();
@@ -204,7 +222,12 @@ public final class EnchantEffectsListener implements Listener {
             if (hasSmelt) {
                 Material smelted = smeltResult(stack.getType());
                 if (smelted != null) {
-                    stack = new ItemStack(smelted, stack.getAmount());
+                    int amount = stack.getAmount();
+                    if (smeltLvl >= 2 && isIngot(smelted) && ThreadLocalRandom.current().nextDouble() < doubleChance) {
+                        amount += 1;
+                        TextUtil.sendActionBar(player, "<#fb923c>🔥 ¡Fundición II duplicó un lingote!</#fb923c>");
+                    }
+                    stack = new ItemStack(smelted, amount);
                     droppedEntity.setItemStack(stack);
                     smeltedAny = true;
                 }
@@ -226,17 +249,24 @@ public final class EnchantEffectsListener implements Listener {
     }
 
     /**
-     * IMÁN en armas: entrega drops de entidades directo al inventario del asesino.
+     * IMÁN en armas: entrega drops y XP bonus (Nv.II) directo al asesino (pausable con Shift).
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityDeath(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-        if (killer == null) return;
+        if (killer == null || killer.isSneaking()) return;
 
         ItemStack weapon = killer.getInventory().getItemInMainHand();
-        if (plugin.getEnchantManager().getLevel(weapon, CustomEnchantType.IMAN) <= 0
-            || !plugin.getEnchantManager().isEnabled(CustomEnchantType.IMAN)) {
+        int imanLvl = plugin.getEnchantManager().getLevel(weapon, CustomEnchantType.IMAN);
+        if (imanLvl <= 0 || !plugin.getEnchantManager().isEnabled(CustomEnchantType.IMAN)) {
             return;
+        }
+
+        if (imanLvl >= 2 && event.getDroppedExp() > 0) {
+            double bonus = plugin.getConfig().getDouble("enchants.iman.xp-bonus-lvl2", 0.25);
+            int totalXp = (int) Math.max(1, Math.round(event.getDroppedExp() * (1.0 + bonus)));
+            event.setDroppedExp(0);
+            killer.giveExp(totalXp);
         }
 
         Iterator<ItemStack> it = event.getDrops().iterator();
@@ -257,10 +287,15 @@ public final class EnchantEffectsListener implements Listener {
         ItemStack initialTool,
         Sound sound,
         boolean smelt,
+        CustomEnchantType sourceEnchant,
+        int sourceLevel,
         Runnable onComplete
     ) {
-        boolean hasMagnet = plugin.getEnchantManager().getLevel(initialTool, CustomEnchantType.IMAN) > 0
-            && plugin.getEnchantManager().isEnabled(CustomEnchantType.IMAN);
+        EnchantManager em = plugin.getEnchantManager();
+        boolean hasMagnet = em.getLevel(initialTool, CustomEnchantType.IMAN) > 0 && em.isEnabled(CustomEnchantType.IMAN);
+        int smeltLvl = smelt ? em.getLevel(initialTool, CustomEnchantType.FUNDICION) : 0;
+        double doubleIngotChance = plugin.getConfig().getDouble("enchants.fundicion.double-ingot-chance-lvl2", 0.15);
+        double bonusOreChance = plugin.getConfig().getDouble("enchants.veta.bonus-ore-chance." + sourceLevel, 0.08 * sourceLevel);
         int perTick = Math.max(4, plugin.getConfig().getInt("general.blocks-per-tick", 12));
 
         activeChains.add(player.getUniqueId());
@@ -269,7 +304,7 @@ public final class EnchantEffectsListener implements Listener {
 
             @Override
             public void run() {
-                if (!player.isOnline()) {
+                if (!player.isOnline() || player.isSneaking()) {
                     finish();
                     return;
                 }
@@ -288,13 +323,9 @@ public final class EnchantEffectsListener implements Listener {
                         return;
                     }
 
+                    Location center = target.getLocation().add(0.5, 0.5, 0.5);
                     Collection<ItemStack> drops = target.getDrops(currentTool, player);
-                    target.getWorld().spawnParticle(
-                        Particle.BLOCK,
-                        target.getLocation().add(0.5, 0.5, 0.5),
-                        4, 0.25, 0.25, 0.25,
-                        target.getBlockData()
-                    );
+                    target.getWorld().spawnParticle(Particle.BLOCK, center, 4, 0.25, 0.25, 0.25, target.getBlockData());
                     target.setType(Material.AIR, true);
 
                     for (ItemStack drop : drops) {
@@ -302,18 +333,27 @@ public final class EnchantEffectsListener implements Listener {
                         if (smelt && currentTool.getEnchantmentLevel(Enchantment.SILK_TOUCH) == 0) {
                             Material smelted = smeltResult(drop.getType());
                             if (smelted != null) {
-                                finalDrop = new ItemStack(smelted, drop.getAmount());
+                                int amt = drop.getAmount();
+                                if (smeltLvl >= 2 && isIngot(smelted) && ThreadLocalRandom.current().nextDouble() < doubleIngotChance) {
+                                    amt += 1;
+                                }
+                                finalDrop = new ItemStack(smelted, amt);
                             }
                         }
-                        if (hasMagnet) {
-                            Map<Integer, ItemStack> left = player.getInventory().addItem(finalDrop);
-                            for (ItemStack rem : left.values()) {
-                                target.getWorld().dropItemNaturally(target.getLocation().add(0.5, 0.5, 0.5), rem);
-                            }
-                        } else {
-                            target.getWorld().dropItemNaturally(target.getLocation().add(0.5, 0.5, 0.5), finalDrop);
+                        if (sourceEnchant == CustomEnchantType.VETA && ThreadLocalRandom.current().nextDouble() < bonusOreChance) {
+                            finalDrop = new ItemStack(finalDrop.getType(), finalDrop.getAmount() + 1);
+                            target.getWorld().spawnParticle(Particle.END_ROD, center, 3, 0.2, 0.2, 0.2, 0.02);
                         }
+                        deliverItem(player, center, finalDrop, hasMagnet);
                     }
+
+                    // Bonus específicos por nivel del encantamiento en cadena
+                    if (sourceEnchant == CustomEnchantType.DESHOJADOR) {
+                        rollLeafBonus(player, center, sourceLevel, hasMagnet);
+                    } else if (sourceEnchant == CustomEnchantType.TALADOR) {
+                        rollWoodBonus(player, center, sourceLevel, hasMagnet);
+                    }
+
                     count++;
                 }
 
@@ -334,19 +374,64 @@ public final class EnchantEffectsListener implements Listener {
         }.runTaskTimer(plugin, 1L, 1L);
     }
 
-    private void harvestAndReplant(Player player, Block crop, ItemStack tool, boolean magnet) {
-        Material cropType = crop.getType();
-        Collection<ItemStack> drops = crop.getDrops(tool, player);
-        for (ItemStack drop : drops) {
-            if (magnet) {
-                Map<Integer, ItemStack> left = player.getInventory().addItem(drop);
-                for (ItemStack rem : left.values()) {
-                    crop.getWorld().dropItemNaturally(crop.getLocation().add(0.5, 0.5, 0.5), rem);
-                }
-            } else {
-                crop.getWorld().dropItemNaturally(crop.getLocation().add(0.5, 0.5, 0.5), drop);
+    private void rollLeafBonus(Player player, Location loc, int level, boolean magnet) {
+        double gappleChance = plugin.getConfig().getDouble("enchants.deshojador.golden-apple-chance." + level, 0.004 * level);
+        double appleChance = plugin.getConfig().getDouble("enchants.deshojador.apple-chance." + level, 0.03 * level);
+        double roll = ThreadLocalRandom.current().nextDouble();
+
+        if (roll < gappleChance) {
+            deliverItem(player, loc, new ItemStack(Material.GOLDEN_APPLE, 1), magnet);
+            loc.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 10, 0.3, 0.3, 0.3, 0.05);
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.5f);
+            TextUtil.sendActionBar(player, "<gold><bold>🍎 ¡Deshojador " + TextUtil.toRoman(level) + " encontró una Manzana Dorada!</bold></gold>");
+        } else if (roll < gappleChance + appleChance) {
+            deliverItem(player, loc, new ItemStack(Material.APPLE, 1), magnet);
+        }
+    }
+
+    private void rollWoodBonus(Player player, Location loc, int level, boolean magnet) {
+        double chance = plugin.getConfig().getDouble("enchants.talador.bonus-drop-chance." + level, 0.04 * level);
+        if (ThreadLocalRandom.current().nextDouble() < chance) {
+            Material bonusMat = ThreadLocalRandom.current().nextDouble() < 0.35 ? Material.GOLD_NUGGET : Material.CHARCOAL;
+            deliverItem(player, loc, new ItemStack(bonusMat, 1), magnet);
+            if (bonusMat == Material.GOLD_NUGGET) {
+                loc.getWorld().spawnParticle(Particle.WAX_ON, loc, 4, 0.25, 0.25, 0.25, 0.02);
             }
         }
+    }
+
+    private void rollCropBonus(Player player, Location loc, int level, boolean magnet) {
+        double chance = plugin.getConfig().getDouble("enchants.cosechador.bonus-drop-chance." + level, 0.02 * level);
+        if (ThreadLocalRandom.current().nextDouble() < chance) {
+            boolean golden = ThreadLocalRandom.current().nextDouble() < 0.45;
+            deliverItem(player, loc, new ItemStack(golden ? Material.GOLDEN_CARROT : Material.BONE_MEAL, 1), magnet);
+            if (golden) {
+                loc.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, loc, 6, 0.25, 0.25, 0.25, 0.02);
+                TextUtil.sendActionBar(player, "<yellow>🥕 ¡Cosechador " + TextUtil.toRoman(level) + " dio una Zanahoria Dorada!</yellow>");
+            }
+        }
+    }
+
+    private void deliverItem(Player player, Location loc, ItemStack stack, boolean magnet) {
+        if (magnet) {
+            Map<Integer, ItemStack> left = player.getInventory().addItem(stack);
+            for (ItemStack rem : left.values()) {
+                loc.getWorld().dropItemNaturally(loc, rem);
+            }
+        } else {
+            loc.getWorld().dropItemNaturally(loc, stack);
+        }
+    }
+
+    private void harvestAndReplant(Player player, Block crop, ItemStack tool, boolean magnet, int level) {
+        Material cropType = crop.getType();
+        Location center = crop.getLocation().add(0.5, 0.5, 0.5);
+        Collection<ItemStack> drops = crop.getDrops(tool, player);
+        for (ItemStack drop : drops) {
+            deliverItem(player, center, drop, magnet);
+        }
+        rollCropBonus(player, center, level, magnet);
+
         crop.setType(cropType);
         if (crop.getBlockData() instanceof Ageable ageable) {
             ageable.setAge(0);
@@ -407,6 +492,10 @@ public final class EnchantEffectsListener implements Listener {
     private boolean isOre(Material mat) {
         String n = mat.name();
         return n.endsWith("_ORE") || mat == Material.ANCIENT_DEBRIS;
+    }
+
+    private boolean isIngot(Material mat) {
+        return mat == Material.IRON_INGOT || mat == Material.GOLD_INGOT || mat == Material.COPPER_INGOT || mat == Material.NETHERITE_SCRAP;
     }
 
     private Material smeltResult(Material input) {

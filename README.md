@@ -14,9 +14,13 @@ Monorepo modular de plugins propios para el servidor **Trajano**:
   - Incluye: **Deshojador** I–III (Azada LeafCapitator), **Talador** I–III (Hacha TreeCapitator + replantado), **Fundición** I (Pico auto-smelt), **Imán** I (Telekinesis), **Cosechador** I–II (Azada 3x3/5x5 + replantado) y **Veta** I–II (Pico VeinMiner).
   - Recarga en caliente sin reiniciar: `/tenchant reload`.
 - **`TrajanoKits` (`MiKit v2`)**:
-  - Kits declarativos en `kits.yml` + creador in-game `/kit crear <nombre> [cooldownSeg]`.
-  - Cooldowns persistentes en SQLite, permisos por kit, entrega segura (no borra armadura equipada), Preview con click derecho y soporte Bedrock.
+  - Kits declarativos en `kits.yml` (cooldown semanal por defecto) + creador in-game `/kit crear <nombre> [cooldownSeg]`.
+  - Menú y preview centrados, cooldowns persistentes en SQLite, entrega segura y soporte Bedrock.
   - Recarga en caliente sin reiniciar: `/kit reload`.
+- **`TrajanoEventos`**:
+  - Racha de conexión diaria (7 días, menú centrado `/diario`, Libro Encantado Custom al Día 7).
+  - Eventos automáticos globales cada 90 min (o manual `/evento iniciar`): **Fiebre del Oro**, **Torneo de Pesca**, **Suministros Aéreos (Supply Drop)** y **Lluvia de XP x2**.
+  - Recarga en caliente sin reiniciar: `/evento reload`.
 
 ## Compilación
 ```bash
@@ -26,3 +30,4 @@ Los JARs finales se generan en:
 - `trajano-laburos/target/TrajanoLaburos.jar`
 - `trajano-enchants/target/TrajanoEnchants.jar`
 - `trajano-kits/target/TrajanoKits.jar`
+- `trajano-eventos/target/TrajanoEventos.jar`

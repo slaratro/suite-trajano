@@ -17,6 +17,7 @@
         <module>trajano-laburos</module>
         <module>trajano-enchants</module>
         <module>trajano-kits</module>
+        <module>trajano-eventos</module>
     </modules>
 
     <properties>

@@ -74,12 +74,15 @@ public final class KitsMenu implements Listener {
         Inventory inv = Bukkit.createInventory(holder, 27, TextUtil.parse("<gradient:#38bdf8:#818cf8><bold>Kits de Trajano</bold></gradient>"));
         holder.setInv(inv);
 
-        ItemStack bg = ItemBuilder.filler(Material.GRAY_STAINED_GLASS_PANE);
-        for (int i = 0; i < 27; i++) inv.setItem(i, bg);
+        ItemStack border = ItemBuilder.filler(Material.GRAY_STAINED_GLASS_PANE);
+        ItemStack inner = ItemBuilder.filler(Material.BLACK_STAINED_GLASS_PANE);
+        for (int i = 0; i < 27; i++) {
+            inv.setItem(i, (i < 9 || i >= 18 || i == 9 || i == 17) ? border : inner);
+        }
 
-        int slot = 10;
-        for (KitDefinition kit : kits) {
-            if (slot == 17) break;
+        int[] slots = computeCenteredSlots(Math.min(kits.size(), 7));
+        for (int i = 0; i < slots.length; i++) {
+            KitDefinition kit = kits.get(i);
             long rem = plugin.getKitManager().getRemainingCooldownSeconds(player, kit);
             boolean ready = rem == 0;
             boolean hasPerm = !kit.requirePermission() || player.hasPermission(kit.permissionNode());
@@ -99,7 +102,7 @@ public final class KitsMenu implements Listener {
             lore.add("<yellow>▶ Click Izquierdo:</yellow> <white>Reclamar kit</white>");
             lore.add("<aqua>▶ Click Derecho:</aqua> <white>Ver contenido (Preview)</white>");
 
-            inv.setItem(slot++, new ItemBuilder(kit.icon())
+            inv.setItem(slots[i], new ItemBuilder(kit.icon())
                 .name(kit.displayName())
                 .loreList(lore)
                 .glow(ready && hasPerm)
@@ -111,15 +114,33 @@ public final class KitsMenu implements Listener {
         player.openInventory(inv);
     }
 
+    private int[] computeCenteredSlots(int count) {
+        return switch (count) {
+            case 1 -> new int[]{13};
+            case 2 -> new int[]{12, 14};
+            case 3 -> new int[]{11, 13, 15};
+            case 4 -> new int[]{10, 12, 14, 16};
+            case 5 -> new int[]{11, 12, 13, 14, 15};
+            case 6 -> new int[]{10, 11, 12, 14, 15, 16};
+            default -> new int[]{10, 11, 12, 13, 14, 15, 16};
+        };
+    }
+
     public void openPreview(Player player, KitDefinition kit) {
         KitsHolder holder = new KitsHolder(KitsHolder.Type.PREVIEW, kit.id());
         Inventory inv = Bukkit.createInventory(holder, 36, TextUtil.parse("<aqua><bold>Preview:</bold></aqua> " + kit.displayName()));
         holder.setInv(inv);
 
-        int slot = 0;
-        for (ItemStack item : kit.items()) {
-            if (slot >= 27) break;
-            inv.setItem(slot++, item.clone());
+        ItemStack bg = ItemBuilder.filler(Material.GRAY_STAINED_GLASS_PANE);
+        for (int i = 0; i < 27; i++) inv.setItem(i, bg);
+
+        List<ItemStack> items = kit.items();
+        int total = Math.min(items.size(), 21);
+        int startCol = total <= 7 ? (9 - total) / 2 : 1;
+        for (int i = 0; i < total; i++) {
+            int row = total <= 7 ? 1 : (i / 7);
+            int col = total <= 7 ? (startCol + i) : (1 + (i % 7));
+            inv.setItem(row * 9 + col, items.get(i).clone());
         }
 
         ItemStack bar = ItemBuilder.filler(Material.BLACK_STAINED_GLASS_PANE);

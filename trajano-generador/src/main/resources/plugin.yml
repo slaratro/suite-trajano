@@ -1,0 +1,21 @@
+name: TrajanoGenerador
+version: 2.0.0
+main: com.slaratro.trajano.generador.TrajanoGeneradorPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Generador mejorado de Cobblestone y Stone con probabilidades de minerales y bloques de mineral
+softdepend: [floodgate]
+
+commands:
+  generador:
+    description: Muestra las probabilidades del generador de cobblestone/stone o recarga su configuración
+    usage: /generador [reload|toggle]
+    aliases: [gen, cobblegen, generadores]
+
+permissions:
+  trajano.generador.use:
+    description: Permite ver el menú de probabilidades /generador
+    default: true
+  trajano.generador.admin:
+    description: Permite recargar o activar/desactivar el generador
+    default: op

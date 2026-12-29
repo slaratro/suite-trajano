@@ -27,12 +27,14 @@ Monorepo modular de plugins propios para el servidor **Trajano**:
   - Tienda con 7 categorías centradas (`/tienda`), precios dinámicos por oferta/demanda, `/vender mano` y `/vender todo`, YAML recargable en caliente (`/tienda reload`) y soporte Bedrock.
 - **`TrajanoMobs`** *(reemplaza `LevelledMobs`)*:
   - Mobs hostiles con niveles por distancia al spawn (Nv. 1–50), Mini-Jefes con botín épico y chance de Libro Encantado Custom, desactivado automáticamente en mundos SkyBlock.
+- **`TrajanoGenerador`**:
+  - Generadores tradicionales de Cobblestone y Stone (lava + agua) con probabilidades configurables de generar minerales (`COAL_ORE`..`DIAMOND_ORE`/`EMERALD_ORE`/`NETHER_QUARTZ_ORE`) y bloques completos de mineral (`IRON_BLOCK`, `GOLD_BLOCK`, `DIAMOND_BLOCK`, `ANCIENT_DEBRIS`), tablas separadas para Survival y SkyBlock, menú `/generador` y recarga en caliente (`/generador reload`).
 
 ## Compilación
 ```bash
 mvn clean package
 ```
-Los 7 JARs finales se generan en:
+Los 8 JARs finales se generan en:
 - `trajano-laburos/target/TrajanoLaburos.jar`
 - `trajano-enchants/target/TrajanoEnchants.jar`
 - `trajano-kits/target/TrajanoKits.jar`
@@ -40,3 +42,4 @@ Los 7 JARs finales se generan en:
 - `trajano-subastas/target/TrajanoSubastas.jar`
 - `trajano-tienda/target/TrajanoTienda.jar`
 - `trajano-mobs/target/TrajanoMobs.jar`
+- `trajano-generador/target/TrajanoGenerador.jar`

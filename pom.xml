@@ -21,6 +21,7 @@
         <module>trajano-subastas</module>
         <module>trajano-tienda</module>
         <module>trajano-mobs</module>
+        <module>trajano-generador</module>
     </modules>
 
     <properties>

@@ -1,0 +1,53 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoGenerador v2.0
+#  Recarga en caliente sin reiniciar con: /generador reload
+# ==========================================================
+
+general:
+  enabled: true
+  # Efectos de sonido y partículas especiales cuando sale un ore raro o un bloque de mineral
+  rare-effects: true
+  # Mundos donde se desactiva el generador (vacío = activo en Survival y SkyBlock)
+  disabled-worlds: []
+
+# Pesos de probabilidad por defecto (la suma define el 100%, se muestran exactos en /generador)
+# Cuando el generador es de Stone (agua cayendo sobre lava corriente), COBBLESTONE se convierte en STONE.
+default-weights:
+  COBBLESTONE: 68.0
+  # Minerales (Ores)
+  COAL_ORE: 9.0
+  COPPER_ORE: 6.5
+  IRON_ORE: 6.0
+  REDSTONE_ORE: 3.0
+  LAPIS_ORE: 2.5
+  GOLD_ORE: 2.5
+  DIAMOND_ORE: 0.9
+  EMERALD_ORE: 0.5
+  NETHER_QUARTZ_ORE: 0.5
+  # Bloques completos de mineral (raros!)
+  COAL_BLOCK: 0.25
+  IRON_BLOCK: 0.18
+  GOLD_BLOCK: 0.10
+  DIAMOND_BLOCK: 0.04
+  EMERALD_BLOCK: 0.02
+  ANCIENT_DEBRIS: 0.01
+
+# Sobrescrituras opcionales por mundo (ej: SkyBlock con un poquito más de minerales)
+worlds:
+  bskyblock_world:
+    COBBLESTONE: 60.0
+    COAL_ORE: 10.5
+    COPPER_ORE: 7.5
+    IRON_ORE: 8.0
+    REDSTONE_ORE: 3.8
+    LAPIS_ORE: 3.2
+    GOLD_ORE: 3.5
+    DIAMOND_ORE: 1.4
+    EMERALD_ORE: 0.8
+    NETHER_QUARTZ_ORE: 0.65
+    COAL_BLOCK: 0.25
+    IRON_BLOCK: 0.20
+    GOLD_BLOCK: 0.12
+    DIAMOND_BLOCK: 0.05
+    EMERALD_BLOCK: 0.02
+    ANCIENT_DEBRIS: 0.01

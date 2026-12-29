@@ -32,6 +32,7 @@ jobs:
           cp trajano-subastas/target/TrajanoSubastas.jar dist/
           cp trajano-tienda/target/TrajanoTienda.jar dist/
           cp trajano-mobs/target/TrajanoMobs.jar dist/
+          cp trajano-generador/target/TrajanoGenerador.jar dist/
           ls -lh dist/
 
       - name: Subir artefactos a GitHub Actions

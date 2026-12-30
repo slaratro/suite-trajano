@@ -1,16 +1,16 @@
 # ==========================================================
-#  SUITE TRAJANO - TrajanoItems v2.0 (Motor estilo ItemsAdder)
+#  SUITE TRAJANO - TrajanoItems v2.1 (Motor estilo ItemsAdder)
 #  Recarga en caliente con: /titems reload
+#  Recompila y reenvía el pack con: /titems buildpack
 # ==========================================================
 
 resource-pack:
-  # Si subes el TrajanoPack.zip generado por /titems buildpack a una URL pública,
-  # pégala aquí para enviarlo automáticamente a todos los jugadores al entrar.
-  enabled: false
-  url: ""
+  # Activa el envío automático del Resource Pack oficial al conectarse o con /titems pack.
+  enabled: true
+  url: "https://mp.asgardpy.click/trajano-pack/pruebas/TrajanoPack.zip"
   sha1: ""
   required: false
-  prompt: "<gold>Descarga el Resource Pack oficial de Trajano para ver texturas 3D custom."
+  prompt: "<gold>Descarga el Resource Pack oficial de Trajano para ver armas, armaduras y muebles custom."
 
 chat-emojis:
   enabled: true

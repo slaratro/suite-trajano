@@ -29,7 +29,8 @@ public final class ItemsCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (label.equalsIgnoreCase("emojis") || (args.length > 0 && args[0].equalsIgnoreCase("emojis"))) {
+        if (label.equalsIgnoreCase("emojis")
+            || (args.length > 0 && (args[0].equalsIgnoreCase("emojis") || args[0].equalsIgnoreCase("emoji")))) {
             sender.sendMessage(TextUtil.prefixed("<yellow><bold>Emojis disponibles en el chat:</bold></yellow>"));
             Component line = Component.empty();
             for (Map.Entry<String, Component> e : plugin.getEmojiListener().getEmojis().entrySet()) {
@@ -41,8 +42,23 @@ public final class ItemsCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (args.length > 0 && args[0].equalsIgnoreCase("pack")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Este subcomando solo puede usarse dentro del juego.");
+                return true;
+            }
+            plugin.getEmojiListener().upgradeInventoryItems(player);
+            if (plugin.getEmojiListener().sendPack(player)) {
+                sender.sendMessage(TextUtil.prefixed("<aqua>Enviando Resource Pack oficial de Trajano...</aqua>"));
+            } else {
+                sender.sendMessage(TextUtil.prefixed("<red>El Resource Pack no está habilitado o no tiene URL configurada en config.yml.</red>"));
+            }
+            return true;
+        }
+
         if (args.length == 0) {
             if (sender instanceof Player player) {
+                plugin.getEmojiListener().upgradeInventoryItems(player);
                 plugin.getCatalogMenu().open(player);
             } else {
                 sender.sendMessage("Usa /titems dar <jugador> <id>, /titems buildpack o /titems reload");
@@ -68,6 +84,16 @@ public final class ItemsCommand implements CommandExecutor, TabCompleter {
                     plugin.saveConfig();
                     sender.sendMessage(TextUtil.prefixed("<green>Resource Pack compilado: <white>TrajanoPack.zip</white> (" + res.fileCount() + " archivos)</green>"));
                     sender.sendMessage(TextUtil.parse(" <gray>SHA-1 guardado en config.yml:</gray> <yellow>" + res.sha1Hex() + "</yellow>"));
+                    if (plugin.getConfig().getBoolean("resource-pack.enabled", false)) {
+                        int sent = 0;
+                        for (Player p : Bukkit.getOnlinePlayers()) {
+                            plugin.getEmojiListener().upgradeInventoryItems(p);
+                            if (plugin.getEmojiListener().sendPack(p)) sent++;
+                        }
+                        if (sent > 0) {
+                            sender.sendMessage(TextUtil.parse(" <aqua>Enviado automáticamente a " + sent + " jugador(es) conectados.</aqua>"));
+                        }
+                    }
                 } catch (Exception e) {
                     sender.sendMessage(TextUtil.prefixed("<red>Error compilando Resource Pack: " + e.getMessage() + "</red>"));
                 }
@@ -86,7 +112,7 @@ public final class ItemsCommand implements CommandExecutor, TabCompleter {
                 target.getInventory().addItem(plugin.getRegistry().createItem(def));
                 sender.sendMessage(TextUtil.prefixed("<green>Entregado</green> " + def.getDisplayName() + " <gray>a <white>" + target.getName() + "</white>.</gray>"));
             }
-            default -> sender.sendMessage(TextUtil.prefixed("<yellow>Uso: /titems [dar|emojis|buildpack|reload]</yellow>"));
+            default -> sender.sendMessage(TextUtil.prefixed("<yellow>Uso: /titems [pack|emojis|dar|buildpack|reload]</yellow>"));
         }
         return true;
     }
@@ -94,7 +120,7 @@ public final class ItemsCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (args.length == 1) {
-            List<String> opts = new ArrayList<>(List.of("emojis"));
+            List<String> opts = new ArrayList<>(List.of("pack", "emojis"));
             if (sender.hasPermission("trajano.items.admin")) opts.addAll(List.of("dar", "buildpack", "reload"));
             return opts.stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         }

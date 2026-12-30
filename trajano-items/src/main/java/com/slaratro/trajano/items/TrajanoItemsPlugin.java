@@ -28,7 +28,16 @@ public final class TrajanoItemsPlugin extends JavaPlugin {
         this.registry.registerRecipes();
 
         this.packBuilder = new ResourcePackBuilder(this);
-        this.packBuilder.ensureDefaultStructure();
+        try {
+            ResourcePackBuilder.BuildResult res = this.packBuilder.buildZip();
+            if (!res.sha1Hex().equals(getConfig().getString("resource-pack.sha1", ""))) {
+                getConfig().set("resource-pack.sha1", res.sha1Hex());
+                saveConfig();
+            }
+            getLogger().info("Resource Pack compilado: TrajanoPack.zip (" + res.fileCount() + " archivos, SHA-1: " + res.sha1Hex() + ")");
+        } catch (Exception e) {
+            getLogger().warning("No se pudo compilar TrajanoPack.zip automáticamente: " + e.getMessage());
+        }
 
         this.abilityListener = new AbilityAndArmorListener(this);
         this.abilityListener.startArmorTask();
@@ -48,7 +57,7 @@ public final class TrajanoItemsPlugin extends JavaPlugin {
             cmd.setTabCompleter(exec);
         }
 
-        getLogger().info("TrajanoItems v2.0.0 iniciado (Armas/Armaduras Custom, Muebles 3D, Emojis y ResourcePack).");
+        getLogger().info("TrajanoItems v2.1.0 iniciado (Armas/Armaduras Custom con Texturas 26.3, Muebles 3D, Emojis y ResourcePack automático).");
     }
 
     @Override

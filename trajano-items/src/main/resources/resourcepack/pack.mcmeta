@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Resource Pack Oficial - Suite Trajano",
+    "min_format": [
+      69,
+      0
+    ],
+    "max_format": [
+      120,
+      0
+    ]
+  }
+}

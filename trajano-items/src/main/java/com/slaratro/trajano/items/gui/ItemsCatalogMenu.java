@@ -68,12 +68,22 @@ public final class ItemsCatalogMenu implements Listener {
             inv.setItem(furnSlots[i], decorateCatalogItem(furn[i], isAdmin));
         }
 
-        inv.setItem(40, new ItemBuilder(Material.BOOK)
+        inv.setItem(39, new ItemBuilder(Material.BOOK)
             .name("<yellow><bold>😄 Emojis en Chat</bold></yellow>")
             .lore(
                 "<gray>Usa <white>:fuego: :corazon: :estrella: :diamante:</white></gray>",
                 "<gray><white>:corona: :espada: :rayo: :calavera: :check:</white></gray>",
                 "<dark_gray>Ver lista completa: /titems emojis</dark_gray>"
+            )
+            .build());
+
+        inv.setItem(41, new ItemBuilder(Material.PAINTING)
+            .name("<aqua><bold>🎨 Cargar Texturas Custom</bold></aqua>")
+            .lore(
+                "<gray>Descarga o recarga el Resource Pack</gray>",
+                "<gray>oficial de Suite Trajano al instante.</gray>",
+                "",
+                "<yellow>▶ Click aquí o usa /titems pack</yellow>"
             )
             .build());
 
@@ -96,6 +106,18 @@ public final class ItemsCatalogMenu implements Listener {
         event.setCancelled(true);
         if (event.getClickedInventory() != event.getView().getTopInventory()) return;
         if (!(event.getWhoClicked() instanceof Player player)) return;
+
+        if (event.getSlot() == 41) {
+            player.closeInventory();
+            plugin.getEmojiListener().upgradeInventoryItems(player);
+            if (plugin.getEmojiListener().sendPack(player)) {
+                TextUtil.send(player, "<aqua>Enviando Resource Pack oficial de Trajano...</aqua>");
+            } else {
+                TextUtil.send(player, "<red>El Resource Pack no está configurado en config.yml.</red>");
+            }
+            return;
+        }
+
         if (!player.hasPermission("trajano.items.admin")) return;
 
         ItemStack clicked = event.getCurrentItem();

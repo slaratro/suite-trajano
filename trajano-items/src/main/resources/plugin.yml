@@ -1,0 +1,20 @@
+name: TrajanoItems
+version: 2.0.0
+main: com.slaratro.trajano.items.TrajanoItemsPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Motor propio de Armas/Armaduras Custom con habilidades, Muebles 3D, Emojis en Chat y Empaquetador de Resource Pack
+
+commands:
+  titems:
+    description: Abre el catálogo de ítems/muebles custom o administra TrajanoItems
+    usage: /titems [dar <jugador> <id>|emojis|buildpack|reload]
+    aliases: [items, muebles, emojis, ia]
+
+permissions:
+  trajano.items.use:
+    description: Permite ver el catálogo /titems y usar emojis en chat
+    default: true
+  trajano.items.admin:
+    description: Permite sacar ítems del catálogo, darlos, compilar el pack y recargar
+    default: op

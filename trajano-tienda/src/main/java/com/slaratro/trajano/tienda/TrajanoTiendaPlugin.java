@@ -1,6 +1,7 @@
 package com.slaratro.trajano.tienda;
 
 import com.slaratro.trajano.tienda.command.ShopCommands;
+import com.slaratro.trajano.tienda.gui.SellChestMenu;
 import com.slaratro.trajano.tienda.gui.ShopMenu;
 import com.slaratro.trajano.tienda.service.ShopManager;
 import net.milkbowl.vault.economy.Economy;
@@ -14,6 +15,7 @@ public final class TrajanoTiendaPlugin extends JavaPlugin {
     private Economy economy;
     private ShopManager shopManager;
     private ShopMenu menu;
+    private SellChestMenu sellChestMenu;
 
     @Override
     public void onEnable() {
@@ -26,8 +28,10 @@ public final class TrajanoTiendaPlugin extends JavaPlugin {
         this.shopManager = new ShopManager(this);
         this.shopManager.load();
         this.menu = new ShopMenu(this);
+        this.sellChestMenu = new SellChestMenu(this);
 
         getServer().getPluginManager().registerEvents(menu, this);
+        getServer().getPluginManager().registerEvents(sellChestMenu, this);
 
         ShopCommands exec = new ShopCommands(this);
         PluginCommand tiendaCmd = getCommand("tienda");
@@ -62,4 +66,5 @@ public final class TrajanoTiendaPlugin extends JavaPlugin {
     public Economy getEconomy() { return economy; }
     public ShopManager getShopManager() { return shopManager; }
     public ShopMenu getMenu() { return menu; }
+    public SellChestMenu getSellChestMenu() { return sellChestMenu; }
 }

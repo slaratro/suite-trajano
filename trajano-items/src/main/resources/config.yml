@@ -1,0 +1,29 @@
+# ==========================================================
+#  SUITE TRAJANO - TrajanoItems v2.0 (Motor estilo ItemsAdder)
+#  Recarga en caliente con: /titems reload
+# ==========================================================
+
+resource-pack:
+  # Si subes el TrajanoPack.zip generado por /titems buildpack a una URL pública,
+  # pégala aquí para enviarlo automáticamente a todos los jugadores al entrar.
+  enabled: false
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "<gold>Descarga el Resource Pack oficial de Trajano para ver texturas 3D custom."
+
+chat-emojis:
+  enabled: true
+  map:
+    ":fuego:": "<#fb923c>🔥<reset>"
+    ":corazon:": "<red>❤<reset>"
+    ":estrella:": "<yellow>★<reset>"
+    ":diamante:": "<aqua>◆<reset>"
+    ":corona:": "<gold>♛<reset>"
+    ":espada:": "<gray>⚔<reset>"
+    ":dinero:": "<green>$<reset>"
+    ":calavera:": "<white>☠<reset>"
+    ":rayo:": "<yellow>⚡<reset>"
+    ":check:": "<green>✔<reset>"
+    ":cruz:": "<red>✖<reset>"
+    ":musica:": "<light_purple>♫<reset>"

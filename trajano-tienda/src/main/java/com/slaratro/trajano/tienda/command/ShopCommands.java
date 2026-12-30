@@ -30,8 +30,11 @@ public final class ShopCommands implements CommandExecutor, TabCompleter {
             if (!(sender instanceof Player player)) return true;
             if (label.equalsIgnoreCase("sellall") || (args.length > 0 && args[0].equalsIgnoreCase("todo"))) {
                 plugin.getShopManager().sellAll(player);
-            } else {
+            } else if (label.equalsIgnoreCase("sellhand") || (args.length > 0 && args[0].equalsIgnoreCase("mano"))) {
                 plugin.getShopManager().sellHand(player);
+            } else {
+                // /vender (sin argumentos) abre el cofre interactivo que vende al cerrarse
+                plugin.getSellChestMenu().open(player);
             }
             return true;
         }

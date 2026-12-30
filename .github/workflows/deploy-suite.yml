@@ -22,24 +22,33 @@ jobs:
       - name: Compilar todos los módulos de Suite Trajano
         run: mvn -B clean package -DskipTests
 
-      - name: Recolectar JARs compilados
+      - name: Recolectar JARs compilados (producción vs pruebas)
         run: |
-          mkdir -p dist
-          cp trajano-laburos/target/TrajanoLaburos.jar dist/
-          cp trajano-enchants/target/TrajanoEnchants.jar dist/
-          cp trajano-kits/target/TrajanoKits.jar dist/
-          cp trajano-eventos/target/TrajanoEventos.jar dist/
-          cp trajano-subastas/target/TrajanoSubastas.jar dist/
-          cp trajano-tienda/target/TrajanoTienda.jar dist/
-          cp trajano-mobs/target/TrajanoMobs.jar dist/
-          cp trajano-generador/target/TrajanoGenerador.jar dist/
-          ls -lh dist/
+          mkdir -p dist-prod dist-dev
+          for jar in \
+            trajano-laburos/target/TrajanoLaburos.jar \
+            trajano-enchants/target/TrajanoEnchants.jar \
+            trajano-kits/target/TrajanoKits.jar \
+            trajano-eventos/target/TrajanoEventos.jar \
+            trajano-subastas/target/TrajanoSubastas.jar \
+            trajano-tienda/target/TrajanoTienda.jar \
+            trajano-mobs/target/TrajanoMobs.jar \
+            trajano-generador/target/TrajanoGenerador.jar \
+            trajano-util/target/TrajanoUtil.jar
+          do
+            cp "$jar" dist-prod/
+            cp "$jar" dist-dev/
+          done
+          # TrajanoItems se despliega primero SOLO en pruebas (dev) hasta validación
+          cp trajano-items/target/TrajanoItems.jar dist-dev/
+          echo "=== PRODUCCIÓN ===" && ls -lh dist-prod/
+          echo "=== PRUEBAS ===" && ls -lh dist-dev/
 
       - name: Subir artefactos a GitHub Actions
         uses: actions/upload-artifact@v4
         with:
           name: suite-trajano-jars
-          path: dist/*.jar
+          path: dist-dev/*.jar
 
       - name: Verificar secretos de despliegue VPS
         id: vps_check
@@ -65,8 +74,10 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
 
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            SRC_DIR="dist-prod"
             TARGET_DIR="/opt/minecraft-server-data/plugins/update"
           else
+            SRC_DIR="dist-dev"
             TARGET_DIR="/opt/minecraft-server-pruebas-data/plugins"
           fi
 
@@ -75,4 +86,4 @@ jobs:
             -o StrictHostKeyChecking=no \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
-            dist/*.jar "slaratro@${VPS_HOST}:${TARGET_DIR}/"
+            "$SRC_DIR"/*.jar "slaratro@${VPS_HOST}:${TARGET_DIR}/"

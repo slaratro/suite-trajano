@@ -1,0 +1,22 @@
+name: TrajanoUtil
+version: 2.0.0
+main: com.slaratro.trajano.util.TrajanoUtilPlugin
+api-version: '1.21'
+authors: [slaratro]
+description: Suite Trajano - Libro Guía de Bienvenida post-AuthMe (/guia) y sistema para sentarse (/sit + escaleras/losas)
+softdepend: [AuthMe]
+
+commands:
+  guia:
+    description: Abre la Guía Oficial de Trajano o entrega una copia del libro
+    usage: /guia [libro]
+    aliases: [ayuda, libro, comandos, manual]
+  sit:
+    description: Siéntate en cualquier bloque o activa/desactiva sentarte en escaleras
+    usage: /sit [toggle]
+    aliases: [sentar, sentarse]
+
+permissions:
+  trajano.util.use:
+    description: Permite usar /guia y /sit
+    default: true

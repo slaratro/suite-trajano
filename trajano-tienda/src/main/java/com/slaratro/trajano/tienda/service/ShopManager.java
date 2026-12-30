@@ -238,7 +238,11 @@ public final class ShopManager {
         TextUtil.send(player, "<green>¡Vendiste <white>" + totalItems + "</white> objetos del inventario por <yellow>$" + TextUtil.formatMoney(totalEarned) + "</yellow>!</green>");
     }
 
-    private boolean isProtectedCustomItem(ItemStack stack) {
+    public void recordSaleDemand(Material mat, int soldUnits) {
+        adjustDemand(mat, -soldUnits);
+    }
+
+    public boolean isProtectedCustomItem(ItemStack stack) {
         if (!stack.hasItemMeta()) return false;
         var meta = stack.getItemMeta();
         return meta.hasDisplayName() || meta.hasEnchants() || !meta.getPersistentDataContainer().getKeys().isEmpty();

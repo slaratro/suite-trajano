@@ -22,6 +22,8 @@
         <module>trajano-tienda</module>
         <module>trajano-mobs</module>
         <module>trajano-generador</module>
+        <module>trajano-util</module>
+        <module>trajano-items</module>
     </modules>
 
     <properties>

@@ -1,16 +1,16 @@
 name: TrajanoTienda
-version: 2.0.0
+version: 2.1.0
 main: com.slaratro.trajano.tienda.TrajanoTiendaPlugin
 api-version: '1.21'
 authors: [slaratro]
-description: Suite Trajano - Tienda moderna con precios dinámicos, categorías centradas, /vender mano/todo y soporte Bedrock
+description: Suite Trajano - Tienda completa con todos los ítems/bloques de Minecraft 26.3, paginación, buscador, precios dinámicos y Bedrock
 depend: [Vault]
 softdepend: [floodgate]
 
 commands:
   tienda:
-    description: Abre la Tienda del servidor Trajano
-    usage: /tienda [categoria|reload]
+    description: Abre la Tienda del servidor Trajano o busca productos
+    usage: /tienda [categoria|buscar <texto>|reload]
     aliases: [shop, mercado, store]
   vender:
     description: Vende el ítem en mano o todo tu inventario vendible

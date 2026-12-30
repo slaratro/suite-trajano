@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -41,7 +42,7 @@ public final class ShopCommands implements CommandExecutor, TabCompleter {
                 return true;
             }
             plugin.getShopManager().load();
-            sender.sendMessage(TextUtil.prefixed("<green>¡shop.yml de TrajanoTienda recargado en caliente!</green>"));
+            sender.sendMessage(TextUtil.prefixed("<green>¡shop.yml de TrajanoTienda recargado en caliente (" + plugin.getShopManager().getTotalProducts() + " productos)!</green>"));
             return true;
         }
 
@@ -51,11 +52,23 @@ public final class ShopCommands implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        ShopCategory cat = plugin.getShopManager().getCategory(args[0]);
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("buscar") || sub.equals("search") || sub.equals("find") || sub.equals("b")) {
+            if (args.length < 2) {
+                TextUtil.send(player, "<yellow>Uso: /tienda buscar <nombre> (ej: /tienda buscar diamond)</yellow>");
+                return true;
+            }
+            String query = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+            plugin.getMenu().openSearch(player, query, 0);
+            return true;
+        }
+
+        ShopCategory cat = plugin.getShopManager().getCategory(sub);
         if (cat != null) {
-            plugin.getMenu().openCategory(player, cat);
+            plugin.getMenu().openCategory(player, cat, 0);
         } else {
-            plugin.getMenu().openCategories(player);
+            // Si escribió directamente un ítem (ej: /tienda obsidian), lo buscamos automáticamente
+            plugin.getMenu().openSearch(player, String.join(" ", args), 0);
         }
         return true;
     }
@@ -67,7 +80,7 @@ public final class ShopCommands implements CommandExecutor, TabCompleter {
         if (command.getName().equalsIgnoreCase("vender")) {
             return List.of("mano", "todo").stream().filter(s -> s.startsWith(p)).toList();
         }
-        List<String> opts = new ArrayList<>();
+        List<String> opts = new ArrayList<>(List.of("buscar"));
         for (ShopCategory c : plugin.getShopManager().getCategories()) opts.add(c.id());
         if (sender.hasPermission("trajano.tienda.admin")) opts.add("reload");
         return opts.stream().filter(s -> s.startsWith(p)).toList();

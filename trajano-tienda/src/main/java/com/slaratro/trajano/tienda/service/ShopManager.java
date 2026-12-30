@@ -50,7 +50,7 @@ public final class ShopManager {
 
             String name = cs.getString("name", "<yellow>" + id + "</yellow>");
             Material icon = Material.matchMaterial(cs.getString("icon", "CHEST"));
-            if (icon == null) icon = Material.CHEST;
+            if (icon == null || !icon.isItem() || icon.isAir()) icon = Material.CHEST;
             String desc = cs.getString("description", "");
 
             List<ShopItem> items = new ArrayList<>();
@@ -58,7 +58,7 @@ public final class ShopManager {
                 Object mObj = map.get("material");
                 if (mObj == null) continue;
                 Material mat = Material.matchMaterial(mObj.toString());
-                if (mat == null) continue;
+                if (mat == null || !mat.isItem() || mat.isAir()) continue;
                 double buy = map.get("buy") instanceof Number n ? n.doubleValue() : -1.0;
                 double sell = map.get("sell") instanceof Number n ? n.doubleValue() : -1.0;
                 ShopItem si = new ShopItem(mat, buy, sell);
@@ -66,7 +66,9 @@ public final class ShopManager {
                 byMaterial.putIfAbsent(mat, si);
             }
 
-            categories.put(id.toLowerCase(Locale.ROOT), new ShopCategory(id.toLowerCase(Locale.ROOT), name, icon, desc, items));
+            if (!items.isEmpty()) {
+                categories.put(id.toLowerCase(Locale.ROOT), new ShopCategory(id.toLowerCase(Locale.ROOT), name, icon, desc, items));
+            }
         }
         plugin.getLogger().info("Cargadas " + categories.size() + " categorías y " + byMaterial.size() + " productos en TrajanoTienda.");
     }
@@ -74,6 +76,25 @@ public final class ShopManager {
     public Collection<ShopCategory> getCategories() { return categories.values(); }
     public ShopCategory getCategory(String id) { return categories.get(id.toLowerCase(Locale.ROOT)); }
     public ShopItem getItem(Material mat) { return byMaterial.get(mat); }
+    public int getTotalProducts() { return byMaterial.size(); }
+
+    public List<ShopItem> searchItems(String query) {
+        if (query == null || query.isBlank()) return new ArrayList<>(byMaterial.values());
+        String[] tokens = query.trim().toLowerCase(Locale.ROOT).replace("_", " ").split("\\s+");
+        List<ShopItem> matches = new ArrayList<>();
+        for (ShopItem item : byMaterial.values()) {
+            String hay = item.material().name().toLowerCase(Locale.ROOT).replace("_", " ");
+            boolean ok = true;
+            for (String token : tokens) {
+                if (!hay.contains(token)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) matches.add(item);
+        }
+        return matches;
+    }
 
     public double getMultiplier(Material mat) {
         if (cfg == null || !cfg.getBoolean("dynamic-pricing.enabled", true)) return 1.0;
@@ -100,7 +121,8 @@ public final class ShopManager {
         dynamicMultipliers.put(mat, next);
     }
 
-    public boolean buy(Player player, ShopItem item, int amount) {
+    public boolean buy(Player player, ShopItem item, int requestedAmount) {
+        int amount = Math.max(1, Math.min(requestedAmount, item.material().getMaxStackSize()));
         double unit = getBuyPrice(item);
         if (unit <= 0) {
             TextUtil.playError(player);
@@ -250,7 +272,13 @@ public final class ShopManager {
     }
 
     public static String formatMat(Material mat) {
-        String raw = mat.name().toLowerCase(Locale.ROOT).replace('_', ' ');
-        return Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
+        String[] parts = mat.name().toLowerCase(Locale.ROOT).split("_");
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty()) continue;
+            if (!sb.isEmpty()) sb.append(' ');
+            sb.append(Character.toUpperCase(p.charAt(0))).append(p.substring(1));
+        }
+        return sb.toString();
     }
 }
